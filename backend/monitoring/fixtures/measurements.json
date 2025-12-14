@@ -1,0 +1,24 @@
+[
+  {
+    "model": "monitoring.measurement",
+    "pk": 1,
+    "fields": {
+      "sensor": 1,
+      "temperature": 4.1,
+      "humidity": 55,
+      "recorded_at": "2025-01-01T10:00:00Z",
+      "status": "OK"
+    }
+  },
+  {
+    "model": "monitoring.measurement",
+    "pk": 2,
+    "fields": {
+      "sensor": 1,
+      "temperature": 7.8,
+      "humidity": 70,
+      "recorded_at": "2025-01-01T11:00:00Z",
+      "status": "ALERT"
+    }
+  }
+]

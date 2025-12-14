@@ -47,32 +47,11 @@ class SensorViewSet(viewsets.ModelViewSet):
 class MeasurementViewSet(viewsets.ModelViewSet):
     queryset = Measurement.objects.select_related("sensor")
     serializer_class = MeasurementSerializer
-    filterset_fields = ["sensor", "status"]
-    search_fields = ["sensor__name"]
-    ordering_fields = ["recorded_at"]
 
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        result = store_measurement(
-            sensor=serializer.validated_data["sensor"],
-            temperature=float(serializer.validated_data["temperature"]),
-            humidity=float(serializer.validated_data["humidity"]),
-            recorded_at=serializer.validated_data.get("recorded_at") or timezone.now(),
-            actor=request.user,
-            raw_payload=serializer.validated_data,
-        )
-        output = self.get_serializer(result.measurement)
-        headers = self.get_success_headers(output.data)
-        return Response(output.data, status=status.HTTP_201_CREATED, headers=headers)
-
-    def perform_update(self, serializer):
-        instance = serializer.save()
-        record_audit(action="measurement.updated", actor=self.request.user, target=instance)
-
-    def perform_destroy(self, instance):
-        record_audit(action="measurement.deleted", actor=self.request.user, target=instance)
-        super().perform_destroy(instance)
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [AllowAny()]   # 👈 GET public
+        return [IsAuthenticated()]  # POST / PUT / DELETE محميين
 
 
 class MeasurementIngestView(APIView):
